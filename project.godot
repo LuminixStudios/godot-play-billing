@@ -17,6 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Play Billing"
 run/main_scene="res://demo/demo.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.svg"
 
 [display]
 
