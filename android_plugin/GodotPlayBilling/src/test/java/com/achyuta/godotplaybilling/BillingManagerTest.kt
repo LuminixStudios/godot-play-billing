@@ -242,7 +242,7 @@ class BillingManagerTest {
         listener.captured.onQueryPurchasesResponse(
             billingResult(BillingResponseCode.OK), listOf(purchase("coins", "token"))
         )
-        assertPurchaseEmitted(Signal.QueryPurchasesResponse, "token")
+        assertPurchaseEmitted(Signal.QueryPurchasesResponse)
 
         emitted.clear()
         listener.captured.onQueryPurchasesResponse(
@@ -309,7 +309,7 @@ class BillingManagerTest {
         client.purchasesListener.onPurchasesUpdated(
             billingResult(BillingResponseCode.OK), listOf(purchase("coins", "token"))
         )
-        assertPurchaseEmitted(Signal.PurchasesUpdated, "token")
+        assertPurchaseEmitted(Signal.PurchasesUpdated)
 
         emitted.clear()
         client.purchasesListener.onPurchasesUpdated(
@@ -358,10 +358,10 @@ class BillingManagerTest {
         )
     }
 
-    private fun assertPurchaseEmitted(signal: Signal, token: String) {
+    private fun assertPurchaseEmitted(signal: Signal) {
         val (emittedSignal, args) = emitted.single()
         assertEquals(signal, emittedSignal)
-        assertEquals(token, JSONArray(args.single() as String).getJSONObject(0).getString("purchase_token"))
+        assertEquals("token", JSONArray(args.single() as String).getJSONObject(0).getString("purchase_token"))
     }
 
     private companion object {

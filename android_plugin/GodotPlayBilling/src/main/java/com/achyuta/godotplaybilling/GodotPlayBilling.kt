@@ -2,7 +2,6 @@ package com.achyuta.godotplaybilling
 
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
-import com.android.billingclient.api.BillingClient.BillingResponseCode
 import com.android.billingclient.api.ConsumeParams
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
@@ -143,7 +142,7 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      * This function initiates an asynchronous query to retrieve detailed information about the
      * specified products using Google Play Billing.
      *
-     * ⚠️ Note (Billing Library 8.0.0+):
+     * ⚠️ Note for Billing Library 8.0.0 and later:
      * Even if the query succeeds (`BillingResponseCode.OK`), some products may fail to be fetched.
      * Such products are silently ignored by Google Play unless explicitly handled via
      * `unfetchedProductList`.

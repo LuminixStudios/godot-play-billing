@@ -55,7 +55,7 @@ class BillingManager(
     private var billingClient: BillingClient? = null
 
     /**
-     * Whether [billingClient] was built with automatic reconnection. It cannot be changed afterwards.
+     * Whether [billingClient] was built with automatic reconnection. It cannot be changed later.
      */
     private var autoReconnectEnabled: Boolean = false
 

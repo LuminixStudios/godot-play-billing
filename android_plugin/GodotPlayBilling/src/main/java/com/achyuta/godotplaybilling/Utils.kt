@@ -93,6 +93,8 @@ fun convertProductDetailsListToJson(detailsList: List<ProductDetails>): JSONArra
  */
 fun convertPurchaseToJson(purchase: Purchase): JSONObject {
     val json = JSONObject()
+    // Quantity and auto-renewal are listed per product; Godot gets those of the first one.
+    val firstProduct = purchase.productsList.firstOrNull()
 
     json.put("developer_payload", purchase.developerPayload)
     json.put("order_id", purchase.orderId)
@@ -100,16 +102,16 @@ fun convertPurchaseToJson(purchase: Purchase): JSONObject {
     json.put("package_name", purchase.packageName)
 
     val productIdsJsonArray = JSONArray()
-    for (productId in purchase.products) {
-        productIdsJsonArray.put(productId)
+    for (product in purchase.productsList) {
+        productIdsJsonArray.put(product.productId)
     }
     json.put("product_ids", productIdsJsonArray)
 
     json.put("purchase_token", purchase.purchaseToken)
-    json.put("quantity", purchase.quantity)
+    json.put("quantity", firstProduct?.quantity ?: 1)
     json.put("signature", purchase.signature)
     json.put("is_acknowledged", purchase.isAcknowledged)
-    json.put("is_auto_renewing", purchase.isAutoRenewing)
+    json.put("is_auto_renewing", firstProduct?.isAutoRenewing ?: false)
     json.put("purchase_time", purchase.purchaseTime)
     json.put("purchase_state", purchase.purchaseState)
 
