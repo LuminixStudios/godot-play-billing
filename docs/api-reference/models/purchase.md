@@ -89,3 +89,5 @@ func to_string() -> String
 Provides a detailed string representation of the purchase object, listing all fields.
 
 **Returns**: A string containing the details of the purchase.
+
+> Note: The text includes the purchase token and signature. Avoid printing purchases in release builds.

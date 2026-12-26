@@ -179,6 +179,8 @@ Initiates a connection to the Google Play Billing service.
 - `enable_auto_service_connection`: If `true`, the billing client will automatically
   attempt to reconnect when the service is disconnected. (default is true)
 
+It is safe to call this more than once. If already connected, the connection is kept and `connected` is emitted again.
+
 ---
 
 ### end_connection

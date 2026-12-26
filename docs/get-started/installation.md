@@ -11,7 +11,7 @@ After downloading the plugin from AssetLib, it needs to be enabled manually in t
 
 ![Enable Plugin](../assets/enable_plugin.png)
 
-> Note: The plugin includes all necessary `.aar` and `.gdap` files for setup. Developers do not need to separately activate the plugin in the Android export settings.
+> Note: The plugin includes all necessary `.aar` files for setup. Developers do not need to separately activate the plugin in the Android export settings.
 
 
 ## Install Android Build Template
@@ -28,31 +28,4 @@ If the Android Build Template is already set up, you can skip this step. Otherwi
 
 
 
-## Update Android Manifest
-
-To enable Play Billing permissions, follow these steps:
-
-1. From the project root, navigate to `android > build`.
-2. Locate `AndroidManifest.xml` and open it in your preferred text editor.
-3. Add the following line within the <manifest> tag:
-
-```xml
-<uses-permission android:name="com.android.vending.BILLING" />
-
-``` 
-
-The updated manifest file should look like this:
-
-```xml linenums="1"
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:versionCode="1"
-    android:versionName="1.0"
-    android:installLocation="auto" >
-
-    <uses-permission android:name="com.android.vending.BILLING" />
-    ...
-
-```
-
+> Note: You don't need to edit `AndroidManifest.xml`. The Google Play Billing Library adds the `com.android.vending.BILLING` permission automatically.

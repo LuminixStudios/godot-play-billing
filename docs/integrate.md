@@ -33,10 +33,11 @@ func _ready():
 	_play_billing.start_connection()
 ```
 
-If you want to manually handle reconnection if connection is lost.
+To handle reconnection yourself when the connection is lost, pass `false`:
+
 ```gdscript linenums="1"
 func _ready():
-	_play_billing.start_connection(enable_auto_service_connection = false)
+	_play_billing.start_connection(false)
 ```
 
 ### Connection Success
