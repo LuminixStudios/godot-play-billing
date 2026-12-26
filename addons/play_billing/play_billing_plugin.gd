@@ -60,7 +60,7 @@ class PlayBillingExportPlugin extends EditorExportPlugin:
 	func _get_android_dependencies(
 		platform: EditorExportPlatform, debug: bool) -> PackedStringArray:
 		return PackedStringArray(
-			["com.android.billingclient:billing-ktx:8.3.0"]
+			["com.android.billingclient:billing-ktx:9.2.1"]
 		)
 
 
