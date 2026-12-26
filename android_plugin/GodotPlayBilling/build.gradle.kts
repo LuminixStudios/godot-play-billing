@@ -32,6 +32,10 @@ android {
     testOptions {
         // Unit tests run without a device, so Android calls return defaults instead of throwing.
         unitTests.isReturnDefaultValues = true
+
+        // MockK attaches an agent to the running JVM, which newer Java versions warn about and
+        // will block by default.
+        unitTests.all { it.jvmArgs("-XX:+EnableDynamicAgentLoading") }
     }
 }
 
