@@ -46,11 +46,23 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
     private var billingClient: BillingClient? = null
 
     /**
+     * Whether [billingClient] was built with automatic reconnection. It cannot be changed afterwards.
+     */
+    private var autoReconnectEnabled: Boolean = false
+
+    /**
      * Starts the connection to the Google Play Billing service.
      *
      * This function initializes the [BillingClient] and attempts to establish a connection
      * to the Google Play Billing service. The connection result is communicated to Godot
      * via signals.
+     *
+     * It is safe to call this again, only one client is ever open:
+     * - Already connected: emits `Signal.Connected` again and keeps the connection.
+     * - Still connecting: does nothing, the pending attempt emits its result.
+     * - Disconnected: reconnects the same client.
+     * - Closed by [endConnection], or called with a different [enableAutoServiceReconnection]:
+     *   closes the old client and starts a new one.
      *
      * @param enableAutoServiceReconnection
      * If `true`, the billing client will automatically attempt to reconnect if the
@@ -76,6 +88,34 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      */
     @UsedByGodot
     fun startConnection(enableAutoServiceReconnection: Boolean) {
+        val existing = billingClient
+
+        if (existing != null && autoReconnectEnabled == enableAutoServiceReconnection) {
+            when (existing.connectionState) {
+                BillingClient.ConnectionState.CONNECTED -> {
+                    emitSignal(Signal.Connected.value)
+                    return
+                }
+                BillingClient.ConnectionState.CONNECTING -> return
+                BillingClient.ConnectionState.DISCONNECTED -> {
+                    connect(existing)
+                    return
+                }
+            }
+        }
+
+        existing?.endConnection()
+
+        val client = createClient(enableAutoServiceReconnection)
+        billingClient = client
+        autoReconnectEnabled = enableAutoServiceReconnection
+        connect(client)
+    }
+
+    /**
+     * Builds a billing client that reports purchase updates to Godot.
+     */
+    private fun createClient(enableAutoServiceReconnection: Boolean): BillingClient {
         val purchasesUpdatedListener = PurchasesUpdatedListener { billingResult, purchases ->
             if (billingResult.responseCode == BillingResponseCode.OK && purchases != null) {
                 purchases.forEach {
@@ -105,10 +145,13 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
             billingBuilder.enableAutoServiceReconnection()
         }
 
+        return billingBuilder.build()
+    }
 
-        val client = billingBuilder.build()
-        billingClient = client
-
+    /**
+     * Connects [client] to the billing service and reports the result to Godot.
+     */
+    private fun connect(client: BillingClient) {
         client.startConnection(object : BillingClientStateListener {
             override fun onBillingServiceDisconnected() {
                 emitSignal(Signal.Disconnected.value)
