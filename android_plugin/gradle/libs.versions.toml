@@ -3,11 +3,17 @@ agp = "9.5.3"
 godot = "4.8.0.stable"
 play-billing = "9.2.1"
 dokka = "2.3.1"
+junit = "4.13.2"
+mockk = "1.14.13"
+json = "20261213"
 
 [libraries]
 godot = { group = "org.godotengine", name = "godot", version.ref = "godot" }
 play-billing = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "play-billing" }
 dokka-android = { group = "org.jetbrains.dokka", name = "android-documentation-plugin", version.ref = "dokka" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+json = { group = "org.json", name = "json", version.ref = "json" }
 
 [plugins]
 android-library = { id = "com.android.library", version.ref = "agp" }

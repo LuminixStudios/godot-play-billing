@@ -28,6 +28,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    testOptions {
+        // Unit tests run without a device, so Android calls return defaults instead of throwing.
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 
@@ -41,6 +46,11 @@ dependencies {
     implementation(libs.godot)
     implementation(libs.play.billing)
     dokkaPlugin(libs.dokka.android)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    // The org.json classes in the Android SDK are empty stubs in unit tests.
+    testImplementation(libs.json)
 }
 
 val addonDir = rootProject.layout.projectDirectory.dir("../addons/play_billing")

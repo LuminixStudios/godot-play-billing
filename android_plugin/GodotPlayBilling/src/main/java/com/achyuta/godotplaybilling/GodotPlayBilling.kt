@@ -3,21 +3,16 @@ package com.achyuta.godotplaybilling
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClient.BillingResponseCode
-import com.android.billingclient.api.BillingClientStateListener
-import com.android.billingclient.api.BillingFlowParams
-import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ConsumeParams
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
-import com.android.billingclient.api.QueryPurchasesParams
 import org.godotengine.godot.Dictionary
 import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
 import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * A Godot plugin for integrating Google Play Billing functionality.
@@ -32,23 +27,9 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
 
     override fun getPluginName(): String = "GodotPlayBilling"
 
-    /**
-     * Latest details of each queried product, by product ID. A new query replaces the old entry, so
-     * purchases never use outdated prices or offers. Concurrent because billing callbacks and Godot
-     * calls can run on different threads.
-     */
-    private val productDetailsById = ConcurrentHashMap<String, ProductDetails>()
-
-    /**
-     * Billing client for handling Google Play Billing operations. Null until [startConnection] is
-     * called; until then, calls report [BillingResponseCode.SERVICE_DISCONNECTED].
-     */
-    private var billingClient: BillingClient? = null
-
-    /**
-     * Whether [billingClient] was built with automatic reconnection. It cannot be changed afterwards.
-     */
-    private var autoReconnectEnabled: Boolean = false
+    private val billing = BillingManager(::createClient) { signal, args ->
+        emitSignal(signal.value, *args)
+    }
 
     /**
      * Starts the connection to the Google Play Billing service.
@@ -88,86 +69,7 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      */
     @UsedByGodot
     fun startConnection(enableAutoServiceReconnection: Boolean) {
-        val existing = billingClient
-
-        if (existing != null && autoReconnectEnabled == enableAutoServiceReconnection) {
-            when (existing.connectionState) {
-                BillingClient.ConnectionState.CONNECTED -> {
-                    emitSignal(Signal.Connected.value)
-                    return
-                }
-                BillingClient.ConnectionState.CONNECTING -> return
-                BillingClient.ConnectionState.DISCONNECTED -> {
-                    connect(existing)
-                    return
-                }
-            }
-        }
-
-        existing?.endConnection()
-
-        val client = createClient(enableAutoServiceReconnection)
-        billingClient = client
-        autoReconnectEnabled = enableAutoServiceReconnection
-        connect(client)
-    }
-
-    /**
-     * Builds a billing client that reports purchase updates to Godot.
-     */
-    private fun createClient(enableAutoServiceReconnection: Boolean): BillingClient {
-        val purchasesUpdatedListener = PurchasesUpdatedListener { billingResult, purchases ->
-            if (billingResult.responseCode == BillingResponseCode.OK && purchases != null) {
-                purchases.forEach {
-                    it.originalJson
-                }
-                emitSignal(
-                    Signal.PurchasesUpdated.value,
-                    convertPurchaseListToJson(purchases).toString()
-                )
-            } else {
-                emitSignal(
-                    Signal.PurchasesUpdatedError.value,
-                    billingResult.responseCode, billingResult.debugMessage
-                )
-            }
-        }
-
-        val pendingPurchasesParams = PendingPurchasesParams.newBuilder()
-            .enableOneTimeProducts()
-            .build()
-
-        val billingBuilder = BillingClient.newBuilder(activity?.baseContext!!)
-            .enablePendingPurchases(pendingPurchasesParams)
-            .setListener(purchasesUpdatedListener)
-
-        if (enableAutoServiceReconnection) {
-            billingBuilder.enableAutoServiceReconnection()
-        }
-
-        return billingBuilder.build()
-    }
-
-    /**
-     * Connects [client] to the billing service and reports the result to Godot.
-     */
-    private fun connect(client: BillingClient) {
-        client.startConnection(object : BillingClientStateListener {
-            override fun onBillingServiceDisconnected() {
-                emitSignal(Signal.Disconnected.value)
-            }
-
-            override fun onBillingSetupFinished(billingResult: BillingResult) {
-                if (billingResult.responseCode == BillingResponseCode.OK) {
-                    emitSignal(Signal.Connected.value)
-                } else {
-                    emitSignal(
-                        Signal.ConnectError.value,
-                        billingResult.responseCode, billingResult.debugMessage
-                    )
-                }
-            }
-        })
+        billing.startConnection(enableAutoServiceReconnection)
     }
 
     /**
@@ -178,7 +80,7 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      */
     @UsedByGodot
     fun endConnection() {
-        billingClient?.endConnection()
+        billing.endConnection()
     }
 
     /**
@@ -191,7 +93,7 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      */
     @UsedByGodot
     fun isReady(): Boolean {
-        return billingClient?.isReady ?: false
+        return billing.isReady()
     }
 
     /**
@@ -208,7 +110,7 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      */
     @UsedByGodot
     fun getConnectionState(): Int {
-        return billingClient?.connectionState ?: BillingClient.ConnectionState.DISCONNECTED
+        return billing.getConnectionState()
     }
 
     /**
@@ -232,32 +134,7 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      */
     @UsedByGodot
     fun queryPurchase(type: String) {
-        val client = billingClient
-        if (client == null) {
-            emitSignal(
-                Signal.QueryPurchasesError.value,
-                BillingResponseCode.SERVICE_DISCONNECTED, NOT_STARTED_MESSAGE
-            )
-            return
-        }
-
-        val queryPurchasesParams = QueryPurchasesParams.newBuilder()
-            .setProductType(type)
-            .build()
-
-        client.queryPurchasesAsync(queryPurchasesParams) { billingResult, purchaseList ->
-            if (billingResult.responseCode == BillingResponseCode.OK) {
-                emitSignal(
-                    Signal.QueryPurchasesResponse.value,
-                    convertPurchaseListToJson(purchaseList).toString()
-                )
-            } else {
-                emitSignal(
-                    Signal.QueryPurchasesError.value,
-                    billingResult.responseCode, billingResult.debugMessage
-                )
-            }
-        }
+        billing.queryPurchase(type)
     }
 
     /**
@@ -299,51 +176,7 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      */
     @UsedByGodot
     fun queryProductDetails(productIdList: Array<String>, type: String) {
-        val client = billingClient
-        if (client == null) {
-            emitSignal(
-                Signal.ProductDetailsQueryError.value,
-                BillingResponseCode.SERVICE_DISCONNECTED, NOT_STARTED_MESSAGE, productIdList
-            )
-            return
-        }
-
-        val productList = mutableListOf<QueryProductDetailsParams.Product>()
-
-        productIdList.forEach { id ->
-            productList.add(
-                QueryProductDetailsParams.Product.newBuilder()
-                    .setProductId(id)
-                    .setProductType(type)
-                    .build()
-            )
-        }
-
-        val queryProductDetailsParams = QueryProductDetailsParams.newBuilder()
-            .setProductList(productList)
-            .build()
-
-        client.queryProductDetailsAsync(
-            queryProductDetailsParams
-        ) { billingResult, productDetailsResult ->
-
-            if (billingResult.responseCode == BillingResponseCode.OK) {
-                productDetailsResult.productDetailsList.forEach {
-                    productDetailsById[it.productId] = it
-                }
-                emitSignal(
-                    Signal.ProductDetailsQueryCompleted.value,
-                    convertProductDetailsListToJson(
-                        productDetailsResult.productDetailsList
-                    ).toString()
-                )
-            } else {
-                emitSignal(
-                    Signal.ProductDetailsQueryError.value,
-                    billingResult.responseCode, billingResult.debugMessage, productIdList
-                )
-            }
-        }
+        billing.queryProductDetails(productIdList, type)
     }
 
     /**
@@ -366,46 +199,10 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      *    - `1`: Indicates that there was an error initiating the purchase flow. Additional error information will be provided.
      * - **"response_code"** (optional): The response code from the billing client, provided only if the status is `1`.
      * - **"debug_message"** (optional): A string providing additional information about the error, provided only if the status is `1`.
-     *
-     * @see productDetailsById
      */
     @UsedByGodot
     fun purchase(productId: String): Dictionary {
-        val client = billingClient ?: return notStartedResult()
-
-        try {
-            val productDetails: ProductDetails? = productDetailsById[productId]
-
-            val productDetailsParamsList = listOf(
-                BillingFlowParams.ProductDetailsParams.newBuilder()
-                    .setProductDetails(productDetails!!)
-                    .build()
-            )
-
-            val billingFlowParams = BillingFlowParams.newBuilder()
-                .setProductDetailsParamsList(productDetailsParamsList)
-                .build()
-
-            val billingResult =
-                client.launchBillingFlow(godot.getActivity()!!, billingFlowParams)
-
-            val resultDictionary = Dictionary()
-
-            if (billingResult.responseCode == BillingResponseCode.OK) {
-                resultDictionary["status"] = 0
-            } else {
-                resultDictionary["status"] = 1
-                resultDictionary["response_code"] = billingResult.responseCode
-                resultDictionary["debug_message"] = billingResult.debugMessage
-            }
-
-            return resultDictionary
-        } catch (exception: Exception) {
-            val resultDictionary = Dictionary()
-            resultDictionary["status"] = 1
-            resultDictionary["debug_message"] = exception.message
-            return resultDictionary
-        }
+        return billing.purchase(activity, productId)
     }
 
     /**
@@ -432,51 +229,10 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      *    - `1`: Indicates that there was an error initiating the subscription flow. Additional error information will be provided.
      * - **"response_code"** (optional): The response code from the billing client, provided only if the status is `1`.
      * - **"debug_message"** (optional): A string providing additional information about the error, provided only if the status is `1`.
-     *
-     * @see productDetailsById
      */
     @UsedByGodot
     fun subscribe(productId: String, selectedOfferToken: String): Dictionary {
-        val client = billingClient ?: return notStartedResult()
-
-        try {
-            val productDetails: ProductDetails? = productDetailsById[productId]
-
-            val productDetailsParams = BillingFlowParams.ProductDetailsParams.newBuilder()
-                .setProductDetails(productDetails!!)
-
-            if (selectedOfferToken != "") {
-                productDetailsParams.setOfferToken(selectedOfferToken)
-            }
-
-            val productDetailsParamsList = listOf(
-                productDetailsParams.build()
-            )
-
-            val billingFlowParams = BillingFlowParams.newBuilder()
-                .setProductDetailsParamsList(productDetailsParamsList)
-                .build()
-
-            val billingResult =
-                client.launchBillingFlow(godot.getActivity()!!, billingFlowParams)
-
-            val resultDictionary = Dictionary()
-
-            if (billingResult.responseCode == BillingResponseCode.OK) {
-                resultDictionary["status"] = 0
-            } else {
-                resultDictionary["status"] = 1
-                resultDictionary["response_code"] = billingResult.responseCode
-                resultDictionary["debug_message"] = billingResult.debugMessage
-            }
-
-            return resultDictionary
-        } catch (exception: Exception) {
-            val resultDictionary = Dictionary()
-            resultDictionary["status"] = 1
-            resultDictionary["debug_message"] = exception.message
-            return resultDictionary
-        }
+        return billing.subscribe(activity, productId, selectedOfferToken)
     }
 
     /**
@@ -504,30 +260,7 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      */
     @UsedByGodot
     fun consumePurchase(purchaseToken: String) {
-        val client = billingClient
-        if (client == null) {
-            emitSignal(
-                Signal.PurchaseConsumptionError.value,
-                BillingResponseCode.SERVICE_DISCONNECTED, NOT_STARTED_MESSAGE, purchaseToken
-            )
-            return
-        }
-
-        val consumeParams = ConsumeParams.newBuilder()
-            .setPurchaseToken(purchaseToken)
-            .build()
-
-
-        client.consumeAsync(consumeParams) { billingResult, purchaseToken ->
-            if (billingResult.responseCode == BillingResponseCode.OK) {
-                emitSignal(Signal.PurchaseConsumed.value, purchaseToken)
-            } else {
-                emitSignal(
-                    Signal.PurchaseConsumptionError.value, billingResult.responseCode,
-                    billingResult.debugMessage, purchaseToken
-                )
-            }
-        }
+        billing.consumePurchase(purchaseToken)
     }
 
     /**
@@ -555,40 +288,7 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      */
     @UsedByGodot
     fun acknowledgePurchase(purchaseToken: String) {
-        val client = billingClient
-        if (client == null) {
-            emitSignal(
-                Signal.PurchaseAcknowledgementError.value,
-                BillingResponseCode.SERVICE_DISCONNECTED, NOT_STARTED_MESSAGE, purchaseToken
-            )
-            return
-        }
-
-        val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
-            .setPurchaseToken(purchaseToken)
-            .build()
-
-        client.acknowledgePurchase(acknowledgePurchaseParams) { billingResult ->
-            if (billingResult.responseCode == BillingResponseCode.OK) {
-                emitSignal(Signal.PurchaseAcknowledged.value, purchaseToken)
-            } else {
-                emitSignal(
-                    Signal.PurchaseAcknowledgementError.value, billingResult.responseCode,
-                    billingResult.debugMessage, purchaseToken
-                )
-            }
-        }
-    }
-
-    /**
-     * Result of [purchase] and [subscribe] when [startConnection] has not been called.
-     */
-    private fun notStartedResult(): Dictionary {
-        val resultDictionary = Dictionary()
-        resultDictionary["status"] = 1
-        resultDictionary["response_code"] = BillingResponseCode.SERVICE_DISCONNECTED
-        resultDictionary["debug_message"] = NOT_STARTED_MESSAGE
-        return resultDictionary
+        billing.acknowledgePurchase(purchaseToken)
     }
 
     /**
@@ -660,81 +360,22 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
         return signals
     }
 
-    /**
-     * Enum class representing various signals emitted during billing operations.
-     *
-     * This enum defines the different signals that can be emitted as part of the billing process
-     * to communicate the state of connections, queries, and purchases. Each signal is associated
-     * with a string value that can be used to identify the signal in signal handling mechanisms.
-     */
-    enum class Signal(val value: String) {
-        /**
-         * Emitted when the billing client is connected.
-         */
-        Connected("connected"),
+    private fun createClient(
+        listener: PurchasesUpdatedListener,
+        enableAutoServiceReconnection: Boolean
+    ): BillingClient {
+        val pendingPurchasesParams = PendingPurchasesParams.newBuilder()
+            .enableOneTimeProducts()
+            .build()
 
-        /**
-         * Emitted when the billing client is disconnected.
-         */
-        Disconnected("disconnected"),
+        val billingBuilder = BillingClient.newBuilder(activity?.baseContext!!)
+            .enablePendingPurchases(pendingPurchasesParams)
+            .setListener(listener)
 
-        /**
-         * Emitted when there is an error connecting to the billing client.
-         */
-        ConnectError("connect_error"),
+        if (enableAutoServiceReconnection) {
+            billingBuilder.enableAutoServiceReconnection()
+        }
 
-        /**
-         * Emitted when the response for queried purchases is received successfully.
-         */
-        QueryPurchasesResponse("query_purchases_response"),
-
-        /**
-         * Emitted when there is an error querying purchases.
-         */
-        QueryPurchasesError("query_purchases_error"),
-
-        /**
-         * Emitted when product details query is completed successfully.
-         */
-        ProductDetailsQueryCompleted("product_details_query_completed"),
-
-        /**
-         * Emitted when there is an error querying product details.
-         */
-        ProductDetailsQueryError("product_details_query_error"),
-
-        /**
-         * Emitted when purchase updates are received successfully.
-         */
-        PurchasesUpdated("purchases_updated"),
-
-        /**
-         * Emitted when there is an error receiving purchase updates.
-         */
-        PurchasesUpdatedError("purchases_updated_error"),
-
-        /**
-         * Emitted when a purchase has been successfully consumed.
-         */
-        PurchaseConsumed("purchase_consumed"),
-
-        /**
-         * Emitted when there is an error consuming a purchase.
-         */
-        PurchaseConsumptionError("purchase_consumption_error"),
-
-        /**
-         * Emitted when a purchase has been successfully acknowledged.
-         */
-        PurchaseAcknowledged("purchase_acknowledged"),
-
-        /**
-         * Emitted when there is an error acknowledging a purchase.
-         */
-        PurchaseAcknowledgementError("purchase_acknowledgement_error")
-    }
-
-    private companion object {
-        const val NOT_STARTED_MESSAGE = "Billing client not started. Call start_connection() first."
+        return billingBuilder.build()
     }
 }
