@@ -19,7 +19,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/play_billing/plugin.cfg")
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/play_billing/plugin.cfg")
 
 [rendering]
 

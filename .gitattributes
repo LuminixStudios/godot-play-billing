@@ -8,3 +8,7 @@
 /**        export-ignore
 /addons    !export-ignore
 /addons/** !export-ignore
+
+# Test framework, only needed to develop the addon.
+/addons/gdUnit4    export-ignore
+/addons/gdUnit4/** export-ignore
