@@ -1,0 +1,50 @@
+[
+  {
+    "developer_payload": "level-5",
+    "order_id": "GPA.1111-2222-3333-44444",
+    "package_name": "com.example.game",
+    "product_ids": [
+      "coins_100"
+    ],
+    "purchase_token": "token-coins",
+    "quantity": 3,
+    "signature": "signature-coins",
+    "is_acknowledged": false,
+    "is_auto_renewing": false,
+    "purchase_time": 1735200000000,
+    "purchase_state": 1,
+    "original_json": "{\"orderId\":\"GPA.1111-2222-3333-44444\",\"packageName\":\"com.example.game\",\"productId\":\"coins_100\",\"purchaseTime\":1735200000000,\"purchaseState\":0,\"purchaseToken\":\"token-coins\",\"quantity\":3,\"acknowledged\":false,\"developerPayload\":\"level-5\"}"
+  },
+  {
+    "developer_payload": "",
+    "order_id": "GPA.5555-6666-7777-88888",
+    "package_name": "com.example.game",
+    "product_ids": [
+      "vip"
+    ],
+    "purchase_token": "token-vip",
+    "quantity": 1,
+    "signature": "signature-vip",
+    "is_acknowledged": true,
+    "is_auto_renewing": true,
+    "purchase_time": 1735300000000,
+    "purchase_state": 1,
+    "original_json": "{\"orderId\":\"GPA.5555-6666-7777-88888\",\"packageName\":\"com.example.game\",\"productId\":\"vip\",\"purchaseTime\":1735300000000,\"purchaseState\":0,\"purchaseToken\":\"token-vip\",\"quantity\":1,\"acknowledged\":true,\"autoRenewing\":true}"
+  },
+  {
+    "developer_payload": "",
+    "package_name": "com.example.game",
+    "product_ids": [
+      "gems_10",
+      "gems_bonus"
+    ],
+    "purchase_token": "token-gems",
+    "quantity": 1,
+    "signature": "signature-gems",
+    "is_acknowledged": false,
+    "is_auto_renewing": false,
+    "purchase_time": 1735400000000,
+    "purchase_state": 2,
+    "original_json": "{\"packageName\":\"com.example.game\",\"productIds\":[\"gems_10\",\"gems_bonus\"],\"purchaseTime\":1735400000000,\"purchaseState\":4,\"purchaseToken\":\"token-gems\",\"quantity\":1,\"acknowledged\":false}"
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "100 Coins",
+    "description": "A bag of coins",
+    "product_id": "coins_100",
+    "product_type": "inapp",
+    "title": "100 Coins (My Game)",
+    "one_time_purchase_offer_details": {
+      "price_amount_micros": 990000,
+      "price_currency_code": "USD",
+      "formatted_price": "$0.99"
+    }
+  },
+  {
+    "name": "VIP",
+    "description": "",
+    "product_id": "vip",
+    "product_type": "subs",
+    "title": "VIP (My Game)",
+    "subscription_offer_detail_list": [
+      {
+        "offer_tags": ["trial", "new-players"],
+        "offer_id": "free-week",
+        "offer_token": "token-free-week",
+        "base_plan_id": "monthly",
+        "pricing_phase_list": [
+          {
+            "billing_cycle_count": 1,
+            "billing_period": "P1W",
+            "formatted_price": "Free",
+            "price_amount_micros": 0,
+            "price_currency_code": "EUR",
+            "recurrence_mode": 3
+          },
+          {
+            "billing_cycle_count": 0,
+            "billing_period": "P1M",
+            "formatted_price": "€4.99",
+            "price_amount_micros": 4990000,
+            "price_currency_code": "EUR",
+            "recurrence_mode": 1
+          }
+        ]
+      },
+      {
+        "offer_tags": [],
+        "offer_token": "token-yearly",
+        "base_plan_id": "yearly-installments",
+        "pricing_phase_list": [
+          {
+            "billing_cycle_count": 0,
+            "billing_period": "P1M",
+            "formatted_price": "€3.99",
+            "price_amount_micros": 3990000,
+            "price_currency_code": "EUR",
+            "recurrence_mode": 1
+          }
+        ],
+        "installment_plan_details": {
+          "installment_plan_commitment_payments_count": 12,
+          "subsequent_installment_plan_commitment_payments_count": 1
+        }
+      }
+    ]
+  }
+]

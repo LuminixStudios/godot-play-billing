@@ -4,9 +4,17 @@ import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Builders for real Play Billing objects, from the same JSON format Google Play sends. */
+
+/** Reads a JSON array from the test resources, which include the shared `tests/fixtures`. */
+fun jsonResource(name: String): JSONArray = JSONArray(
+    checkNotNull(ClassLoader.getSystemResource(name)) { "Missing test resource $name" }.readText()
+)
+
+fun JSONArray.objects(): List<JSONObject> = List(length()) { getJSONObject(it) }
 
 fun billingResult(code: Int, message: String = ""): BillingResult =
     BillingResult.newBuilder().setResponseCode(code).setDebugMessage(message).build()
@@ -47,7 +55,7 @@ fun purchase(productId: String, token: String): Purchase = Purchase(
 )
 
 /** [ProductDetails] has no public constructor. */
-private fun productDetails(json: String): ProductDetails =
+fun productDetails(json: String): ProductDetails =
     ProductDetails::class.java.getDeclaredConstructor(String::class.java)
         .apply { isAccessible = true }
         .newInstance(json)

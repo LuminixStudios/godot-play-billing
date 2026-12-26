@@ -1,7 +1,6 @@
 package com.achyuta.godotplaybilling
 
 import android.app.Activity
-import android.text.TextUtils
 import com.android.billingclient.api.AcknowledgePurchaseResponseListener
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClient.BillingResponseCode
@@ -16,21 +15,21 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsResult
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
 import io.mockk.slot
-import io.mockk.unmockkStatic
 import io.mockk.verify
 import org.json.JSONArray
-import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 class BillingManagerTest {
+
+    @get:Rule
+    val textUtils = TextUtilsRule()
 
     private class FakeClient(val autoReconnect: Boolean, val purchasesListener: PurchasesUpdatedListener) {
         val api = mockk<BillingClient>(relaxed = true)
@@ -85,16 +84,6 @@ class BillingManagerTest {
     private fun answerLaunch(code: Int, message: String = "") = slot<BillingFlowParams>().also {
         every { client.api.launchBillingFlow(activity, capture(it)) } returns billingResult(code, message)
     }
-
-    /** Play Billing validates purchases with TextUtils, which is an empty stub in unit tests. */
-    @Before
-    fun setUp() {
-        mockkStatic(TextUtils::class)
-        every { TextUtils.isEmpty(any()) } answers { firstArg<CharSequence?>().isNullOrEmpty() }
-    }
-
-    @After
-    fun tearDown() = unmockkStatic(TextUtils::class)
 
     // Before startConnection()
 

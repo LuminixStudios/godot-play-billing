@@ -29,6 +29,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // JSON samples shared with the GDScript tests.
+    sourceSets.getByName("test").resources.directories += "../../tests/fixtures"
+
     testOptions {
         // Unit tests run without a device, so Android calls return defaults instead of throwing.
         unitTests.isReturnDefaultValues = true
