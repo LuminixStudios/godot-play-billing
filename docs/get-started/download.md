@@ -4,7 +4,7 @@ Welcome to the download page for the Godot Play Billing Library! Here, you can e
 
 ## Prerequisites
 
-- Godot: v4.2 or above
+- Godot: built and tested with v4.8
 - Google Play Console Account
     - An account with an app created for deploying this plugin.
     - Follow this guide to get started: [How to get started with Play Console](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en)
@@ -14,10 +14,10 @@ Welcome to the download page for the Godot Play Billing Library! Here, you can e
 
 ### Download from the Godot Asset Store.
 
-1. Open the `AssetLib` tab in the Godot Editor.
-2. Enter **GodotPlayBilling** in the search bar.  
+1. Open the `Asset Store` tab in the Godot Editor.
+2. Enter **Godot Play Billing** in the search bar.  
 ![Download](../assets/download.png)  
-3. Find the **GodotPlayBilling** plugin in the search results and click Download.
+3. Find the **Godot Play Billing** plugin in the search results and click Download.
 
 ### Manual Download: Obtain the plugin directly from GitHub.
 

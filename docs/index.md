@@ -18,7 +18,7 @@ To get started, follow these steps:
 
 ## Compatibility Information
 
-- Supported Godot Version: **4.2 and above**
+- Godot Version: built and tested with **4.8**
 - Google Play Billing Library Version: **9.2.1**
 - Android Requirements:
     - Minimum SDK Version: 24

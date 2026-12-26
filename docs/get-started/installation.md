@@ -3,10 +3,10 @@
 
 ## Enable Plugin
 
-After downloading the plugin from AssetLib, it needs to be enabled manually in the Godot editor. Follow these steps to enable the plugin:
+After downloading the plugin from the Asset Store, it needs to be enabled manually in the Godot editor. Follow these steps to enable the plugin:
 
 1. In the Godot editor, go to `Project > Project Settings`.
-2. Navigate to the `Plugins` section.
+2. Open the `Addons` tab, then `Plugins`.
 3. Locate `GodotPlayBilling` and enable it.
 
 ![Enable Plugin](../assets/enable_plugin.png)
@@ -18,9 +18,9 @@ After downloading the plugin from AssetLib, it needs to be enabled manually in t
 
 If the Android Build Template is already set up, you can skip this step. Otherwise, follow these steps:
 
-1. In Godot Editor, go to `Projects > Install Android Build `Template`.
+1. In the Godot editor, go to `Project > Setup Android Build...`. If Godot asks to set up the Java SDK or Android SDK, do that first.
 
-![Install Android Build Template](../assets/install_build_template.png)
+![Setup Android Build in the Project menu](../assets/install_build_template.png)
 
 2. Click `Install` to confirm and set up the Build Template.
 
