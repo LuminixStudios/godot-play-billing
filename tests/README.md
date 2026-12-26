@@ -6,7 +6,11 @@ files, so a renamed or missing field fails a test instead of reaching a game:
 - The Kotlin tests in `android_plugin/` check that the plugin produces this JSON.
 - The GDScript tests in `godot/` check that the models read it.
 
-When the JSON changes on purpose, update the fixture first, then both sides.
+`fixtures/bridge.json` lists the methods and signals the Android plugin offers. The GDScript tests use
+a fake plugin (`godot/fake_android_plugin.gd`), and both the fake and the real one are checked against
+this list.
+
+When something changes on purpose, update the fixture first, then both sides.
 
 ## Run the GDScript tests
 

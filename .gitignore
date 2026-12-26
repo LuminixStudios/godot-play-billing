@@ -3,3 +3,6 @@
 
 # gdUnit4 test reports
 /reports/
+
+# gdUnit4 selection from the last run in the editor
+/addons/gdUnit4/GdUnitRunner.cfg

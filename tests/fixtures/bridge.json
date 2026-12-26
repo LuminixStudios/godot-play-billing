@@ -1,0 +1,30 @@
+{
+  "methods": {
+    "acknowledgePurchase": ["String", "->", "void"],
+    "consumePurchase": ["String", "->", "void"],
+    "endConnection": ["->", "void"],
+    "getConnectionState": ["->", "int"],
+    "getSignalNames": ["->", "PackedStringArray"],
+    "isReady": ["->", "bool"],
+    "purchase": ["String", "->", "Dictionary"],
+    "queryProductDetails": ["PackedStringArray", "String", "->", "void"],
+    "queryPurchase": ["String", "->", "void"],
+    "startConnection": ["bool", "->", "void"],
+    "subscribe": ["String", "String", "->", "Dictionary"]
+  },
+  "signals": {
+    "connect_error": ["int", "String"],
+    "connected": [],
+    "disconnected": [],
+    "product_details_query_completed": ["String"],
+    "product_details_query_error": ["int", "String", "PackedStringArray"],
+    "purchase_acknowledged": ["String"],
+    "purchase_acknowledgement_error": ["int", "String", "String"],
+    "purchase_consumed": ["String"],
+    "purchase_consumption_error": ["int", "String", "String"],
+    "purchases_updated": ["String"],
+    "purchases_updated_error": ["int", "String"],
+    "query_purchases_error": ["int", "String"],
+    "query_purchases_response": ["String"]
+  }
+}

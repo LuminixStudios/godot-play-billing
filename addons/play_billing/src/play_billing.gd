@@ -134,27 +134,31 @@ static func product_type_to_string(type: ProductType) -> String:
 func _init() -> void:
 	if (OS.get_name() == "Android"):
 		if (Engine.has_singleton("GodotPlayBilling")):
-			_plugin = Engine.get_singleton("GodotPlayBilling")
-			
-			_plugin.connected.connect(_connected)
-			_plugin.disconnected.connect(_disconnected)
-			_plugin.connect_error.connect(_connect_error)
-			_plugin.query_purchases_response.connect(_query_purchases_response)
-			_plugin.query_purchases_error.connect(_query_purchases_error)
-			_plugin.product_details_query_completed.connect(_product_details_query_completed)
-			_plugin.product_details_query_error.connect(_product_details_query_error)
-			_plugin.purchases_updated.connect(_purchases_updated)
-			_plugin.purchases_updated_error.connect(_purchases_updated_error)
-			_plugin.purchase_consumed.connect(_purchase_consumed)
-			_plugin.purchase_consumption_error.connect(_purchase_consumption_error)
-			_plugin.purchase_acknowledged.connect(_purchase_acknowledged)
-			_plugin.purchase_acknowledgement_error.connect(_purchase_acknowledgement_error)
-			
+			_use_plugin(Engine.get_singleton("GodotPlayBilling"))
 			print("GodotPlayBilling plugin initialized successfully.")
 		else:
 			printerr("GodotPlayBilling not found. Make sure you have enabled 'Gradle Build' and the GodotPlayBilling plugin in your Android export settings! IAP will not work.")
 	else:
 		printerr("Google Play Billing is only supported on Android. The current platform does not support it.")
+
+
+# Connects this node to the Android plugin. Tests pass a fake plugin here.
+func _use_plugin(plugin: Object) -> void:
+	_plugin = plugin
+	
+	_plugin.connected.connect(_connected)
+	_plugin.disconnected.connect(_disconnected)
+	_plugin.connect_error.connect(_connect_error)
+	_plugin.query_purchases_response.connect(_query_purchases_response)
+	_plugin.query_purchases_error.connect(_query_purchases_error)
+	_plugin.product_details_query_completed.connect(_product_details_query_completed)
+	_plugin.product_details_query_error.connect(_product_details_query_error)
+	_plugin.purchases_updated.connect(_purchases_updated)
+	_plugin.purchases_updated_error.connect(_purchases_updated_error)
+	_plugin.purchase_consumed.connect(_purchase_consumed)
+	_plugin.purchase_consumption_error.connect(_purchase_consumption_error)
+	_plugin.purchase_acknowledged.connect(_purchase_acknowledged)
+	_plugin.purchase_acknowledgement_error.connect(_purchase_acknowledgement_error)
 
 
 ## Initiates a connection to the Google Play Billing service.

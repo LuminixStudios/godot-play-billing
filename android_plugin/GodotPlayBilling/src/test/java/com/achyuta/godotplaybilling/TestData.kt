@@ -9,10 +9,11 @@ import org.json.JSONObject
 
 /** Builders for real Play Billing objects, from the same JSON format Google Play sends. */
 
-/** Reads a JSON array from the test resources, which include the shared `tests/fixtures`. */
-fun jsonResource(name: String): JSONArray = JSONArray(
+/** Reads a file from the test resources, which include the shared `tests/fixtures`. */
+fun textResource(name: String): String =
     checkNotNull(ClassLoader.getSystemResource(name)) { "Missing test resource $name" }.readText()
-)
+
+fun jsonResource(name: String): JSONArray = JSONArray(textResource(name))
 
 fun JSONArray.objects(): List<JSONObject> = List(length()) { getJSONObject(it) }
 
