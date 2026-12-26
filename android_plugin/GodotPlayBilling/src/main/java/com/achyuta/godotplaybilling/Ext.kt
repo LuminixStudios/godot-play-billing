@@ -40,7 +40,7 @@ fun ProductDetails.OneTimePurchaseOfferDetails.toJson(): JSONObject {
  * - **base_plan_id**: The identifier for the base plan associated with the offer.
  * - **pricing_phase_list**: A JSON representation of the pricing phases associated with the subscription, obtained from
  *   `pricingPhases.pricingPhaseList.toPricingPhaseJson()`.
- * - **installment_plans_details** (optional): JSON representation of any installment plans associated with the offer,
+ * - **installment_plan_details** (optional): JSON representation of any installment plans associated with the offer,
  *   if available, obtained from `installmentPlanDetails.toJson()`.
  *
  * @return A `JSONObject` representing the subscription offer details.
@@ -55,7 +55,7 @@ fun ProductDetails.SubscriptionOfferDetails.toJson(): JSONObject {
     json.put("base_plan_id", basePlanId)
     json.put("pricing_phase_list", pricingPhases.pricingPhaseList.toPricingPhaseJson())
     installmentPlanDetails?.let {
-        json.put("installment_plans_details", it.toJson())
+        json.put("installment_plan_details", it.toJson())
     }
     return json
 }
