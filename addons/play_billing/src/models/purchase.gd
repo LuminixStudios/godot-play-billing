@@ -128,7 +128,7 @@ static func from_json(data: Variant) -> Purchase:
 
 
 ## Provides a detailed string representation of the purchase object, listing all fields.
-func to_string() -> String:
+func _to_string() -> String:
 	var details: Array = []
 	details.append("Purchase:")
 	details.append(" - Developer Payload: " + developer_payload)

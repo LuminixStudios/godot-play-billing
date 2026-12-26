@@ -65,7 +65,7 @@ func _init(name: String, description: String,
 	self.title = title
 
 ## Returns a string representation of the ProductDetail instance.
-func to_string() -> String:
+func _to_string() -> String:
 	var details: String = "ProductDetail:\n"
 	details += "  Title: %s\n" % title
 	details += "  Name: %s\n" % name
@@ -159,7 +159,7 @@ class PricingPhase:
 		)
 	
 	## Returns a string representation of the PricingPhase instance.
-	func to_string() -> String:
+	func _to_string() -> String:
 		return "PricingPhase(billing_cycle_count=%d, billing_period=%s, formatted_price=%s, price_amount_micros=%d, price_currency_code=%s, recurrence_mode=%d)" % [
 			billing_cycle_count, billing_period, formatted_price, price_amount_micros, price_currency_code, recurrence_mode
 		]
@@ -203,7 +203,7 @@ class OneTimePurchaseOfferDetails:
 		)
 	
 	## Returns a string representation of the OneTimePurchaseOfferDetails instance.
-	func to_string() -> String:
+	func _to_string() -> String:
 		return "OneTimePurchaseOfferDetails(formatted_price=%s, price_amount_micros=%.2f, price_currency_code=%s)" % [
 			formatted_price, price_amount_micros, price_currency_code
 		]
@@ -239,7 +239,7 @@ class InstallmentPlanDetails:
 		)
 	
 	## Returns a string representation of the InstallmentPlanDetails instance.
-	func to_string() -> String:
+	func _to_string() -> String:
 		return "InstallmentPlanDetails(installment_plan_commitment_payments_count=%d, subsequent_installment_plan_commitment_payments_count=%d)" % [
 			installment_plan_commitment_payments_count, subsequent_installment_plan_commitment_payments_count
 		]
@@ -310,12 +310,12 @@ class SubscriptionOfferDetails:
 		)
 	
 	## Returns a string representation of the SubscriptionOfferDetails instance.
-	func to_string() -> String:
+	func _to_string() -> String:
 		var details = "SubscriptionOfferDetails:\n"
 		details += "  Base Plan ID: %s\n" % base_plan_id
 		details += "  Installment Plan Details: %s\n" % (installment_plan_details.to_string() if installment_plan_details != null else "None")
 		details += "  Offer ID: %s\n" % offer_id
-		details += "  Offer Tags: %s\n" % offer_tags
+		details += "  Offer Tags: %s\n" % [offer_tags]
 		details += "  Offer Token: %s\n" % offer_token
 		details += "  Pricing Phase List:\n"
 		for pricing_phase in pricing_phase_list:
