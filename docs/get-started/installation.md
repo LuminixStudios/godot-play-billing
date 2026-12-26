@@ -27,5 +27,12 @@ If the Android Build Template is already set up, you can skip this step. Otherwi
 ![Install Android Build Template](../assets/confirm_android_build_template.png)
 
 
+## Enable Gradle Build
+
+The plugin only works when the game is exported with Gradle:
+
+1. In the Godot editor, go to `Project > Export`.
+2. Select your Android preset, or click `Add` and choose `Android`.
+3. In the `Options` tab, under `Gradle Build`, turn on `Use Gradle Build`.
 
 > Note: You don't need to edit `AndroidManifest.xml`. The Google Play Billing Library adds the `com.android.vending.BILLING` permission automatically.
