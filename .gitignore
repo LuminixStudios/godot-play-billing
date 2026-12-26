@@ -6,3 +6,11 @@
 
 # gdUnit4 selection from the last run in the editor
 /addons/gdUnit4/GdUnitRunner.cfg
+
+# Demo: your own product IDs, export settings, Android build template and builds
+/demo/products.local.json
+/export_presets.cfg
+/android/
+*.apk
+*.aab
+*.idsig

@@ -1,0 +1,5 @@
+{
+	"consumable": ["your_consumable_id"],
+	"non_consumable": ["your_non_consumable_id"],
+	"subscription": ["your_subscription_id"]
+}

@@ -4,8 +4,9 @@ Before proceeding with the integration, please ensure that you have completed th
 
 1. **Set Up Your Google Play Console Account:** Make sure your app is created and configured in the Google Play Console.
 2. **Configure In-App Purchase Products:** Set up the required in-app purchase products in the Google Play Console, as these will be necessary for testing and implementing the billing functionality.
+3. **Add License Testers:** Add your Google account as a [license tester](https://developer.android.com/google/play/billing/test) in the Google Play Console.
 
-> Note: The Google Play billing server only connects with APKs downloaded from the Play Store. Ensure you have created at least an internal release in the Play Console so you can download the app from the Play Store for testing purposes.
+> Note: License testers can test purchases with a build installed directly from Godot, including debug builds, and are not charged. The package name must match your app in the Play Console, and the phone must be signed in with the license tester account. Everyone else needs to install the app from the Play Store, for example from an internal testing release.
 
 ## Add PlayBilling Node to your scene
 
