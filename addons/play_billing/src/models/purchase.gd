@@ -20,7 +20,7 @@
 # SOFTWARE.
 
 
-extends Object
+extends RefCounted
 
 
 ## Represents a single in-app purchase, encapsulating details

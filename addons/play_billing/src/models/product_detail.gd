@@ -20,7 +20,7 @@
 # SOFTWARE.
 
 
-extends Object
+extends RefCounted
 
 
 ## Represents the details of a product in the Play Billing system.
