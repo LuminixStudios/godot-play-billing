@@ -17,6 +17,7 @@ import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
 import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * A Godot plugin for integrating Google Play Billing functionality.
@@ -31,7 +32,12 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
 
     override fun getPluginName(): String = "GodotPlayBilling"
 
-    private val queryProductList = mutableListOf<ProductDetails>()
+    /**
+     * Latest details of each queried product, by product ID. A new query replaces the old entry, so
+     * purchases never use outdated prices or offers. Concurrent because billing callbacks and Godot
+     * calls can run on different threads.
+     */
+    private val productDetailsById = ConcurrentHashMap<String, ProductDetails>()
     private var calledStartConnection: Boolean = false
 
     /**
@@ -262,7 +268,9 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
         ) { billingResult, productDetailsResult ->
 
             if (billingResult.responseCode == BillingResponseCode.OK) {
-                queryProductList.addAll(productDetailsResult.productDetailsList)
+                productDetailsResult.productDetailsList.forEach {
+                    productDetailsById[it.productId] = it
+                }
                 emitSignal(
                     Signal.ProductDetailsQueryCompleted.value,
                     convertProductDetailsListToJson(
@@ -299,13 +307,12 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      * - **"response_code"** (optional): The response code from the billing client, provided only if the status is `1`.
      * - **"debug_message"** (optional): A string providing additional information about the error, provided only if the status is `1`.
      *
-     * @see queryProductList
+     * @see productDetailsById
      */
     @UsedByGodot
     fun purchase(productId: String): Dictionary {
         try {
-            val productDetails: ProductDetails? =
-                queryProductList.find { it.productId == productId }
+            val productDetails: ProductDetails? = productDetailsById[productId]
 
             val productDetailsParamsList = listOf(
                 BillingFlowParams.ProductDetailsParams.newBuilder()
@@ -364,13 +371,12 @@ class GodotPlayBilling(godot: Godot): GodotPlugin(godot) {
      * - **"response_code"** (optional): The response code from the billing client, provided only if the status is `1`.
      * - **"debug_message"** (optional): A string providing additional information about the error, provided only if the status is `1`.
      *
-     * @see queryProductList
+     * @see productDetailsById
      */
     @UsedByGodot
     fun subscribe(productId: String, selectedOfferToken: String): Dictionary {
         try {
-            val productDetails: ProductDetails? =
-                queryProductList.find { it.productId == productId }
+            val productDetails: ProductDetails? = productDetailsById[productId]
 
             val productDetailsParams = BillingFlowParams.ProductDetailsParams.newBuilder()
                 .setProductDetails(productDetails!!)
