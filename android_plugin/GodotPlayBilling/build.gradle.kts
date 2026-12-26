@@ -12,6 +12,12 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
+
+        // Games are compiled with the SDK of their Godot version, which can be older than ours.
+        // By default the AAR would refuse to build in those games.
+        aarMetadata {
+            minCompileSdk = 1
+        }
     }
 
     buildTypes {
