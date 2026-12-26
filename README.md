@@ -1,8 +1,15 @@
 # Godot Play Billing
 
+[![Tests](https://github.com/LuminixStudios/godot-play-billing/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/LuminixStudios/godot-play-billing/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/LuminixStudios/godot-play-billing)](https://github.com/LuminixStudios/godot-play-billing/releases/latest)
+[![License](https://img.shields.io/github/license/LuminixStudios/godot-play-billing)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-online-blue)](https://luminixstudios.github.io/godot-play-billing/)
+
 Welcome to the **Godot Play Billing Library**!
 
 This plugin simplifies integration with the Google Play Billing system by providing a GDScript-based interface. Developers can easily implement billing features without needing to write any Kotlin or Java code, making it accessible even for those without prior Android development experience.
+
+<img src="docs/assets/demo.gif" alt="Demo app buying and consuming a product with a Google Play test card" width="300">
 
 ## Quick Start
 

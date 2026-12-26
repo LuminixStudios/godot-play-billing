@@ -5,6 +5,8 @@ Welcome to the **Godot Play Billing Library**! This guide will help you quickly 
 This plugin simplifies integration with the Google Play Billing system by providing a GDScript-based interface. Developers can easily implement billing features without needing to write any Kotlin or Java code, making it accessible even for those without prior Android development experience.
 
 
+<img src="assets/demo.gif" alt="Demo app buying and consuming a product with a Google Play test card" width="300">
+
 ## Quick Start
 
 To get started, follow these steps:
